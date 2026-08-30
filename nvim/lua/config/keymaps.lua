@@ -8,3 +8,10 @@ vim.keymap.set("n", "<leader>yc", cc.start_operator, { expr = true, desc = "Copy
 vim.keymap.set("n", "<leader>ycc", ":CopyContext<CR>", { desc = "Copy context: current line" })
 vim.keymap.set("v", "<leader>yc", ":CopyContext<CR>", { desc = "Copy context: visual selection" })
 vim.keymap.set("n", "<leader>yf", cc.copy_filepath, { desc = "Copy relative file path" })
+
+vim.keymap.set("n", "<leader>dd", ':r! date "+\\%Y-\\%m-\\%d" <CR>', { noremap = true })
+vim.keymap.set("n", "<leader>dt", ':r! date "+\\%H:\\%M" <CR>', { noremap = true })
+
+vim.keymap.set("n", "<leader>fl", LazyVim.pick("files", { cwd = "~/ledgers/" }), {
+  desc = "Find ledger files",
+})
