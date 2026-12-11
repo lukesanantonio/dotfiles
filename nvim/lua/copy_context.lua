@@ -27,21 +27,33 @@ local function to_relative_path(filepath)
   return filepath
 end
 
-local function do_copy(start_line, end_line)
+-- Captures a line range of the current buffer as a context table
+function M.capture(start_line, end_line)
   local bufnr = vim.api.nvim_get_current_buf()
   local filepath = vim.api.nvim_buf_get_name(bufnr)
   local filetype = vim.bo[bufnr].filetype
-
   local lines = vim.api.nvim_buf_get_lines(bufnr, start_line - 1, end_line, false)
-  local text = table.concat(lines, '\n')
 
-  local rel_path = to_relative_path(filepath)
+  return {
+    file = to_relative_path(filepath),
+    abs_path = filepath,
+    root = get_git_root() or vim.fn.getcwd(),
+    language = filetype ~= '' and filetype or 'plaintext',
+    start_line = start_line,
+    end_line = end_line,
+    text = table.concat(lines, '\n'),
+  }
+end
+
+-- Copies the context JSON to the clipboard and returns the captured context
+function M.copy(start_line, end_line)
+  local ctx = M.capture(start_line, end_line)
 
   local payload = vim.fn.json_encode({
-    file = rel_path,
-    language = filetype ~= '' and filetype or 'plaintext',
+    file = ctx.file,
+    language = ctx.language,
     lines = { ['end'] = end_line, start = start_line },
-    text = text,
+    text = ctx.text,
   })
 
   vim.fn.setreg('+', payload)
@@ -52,10 +64,11 @@ local function do_copy(start_line, end_line)
     or ('lines ' .. start_line .. '–' .. end_line)
 
   vim.notify(
-    ('Copied %s (%s)'):format(rel_path, range_label),
+    ('Copied %s (%s)'):format(ctx.file, range_label),
     vim.log.levels.INFO,
     { title = 'Copy Context' }
   )
+  return ctx
 end
 
 -- Called by g@ after a motion completes; delegates to the command so there is one entry point
@@ -81,7 +94,7 @@ end
 
 -- Register the :CopyContext command (range defaults to current line)
 vim.api.nvim_create_user_command('CopyContext', function(opts)
-  do_copy(opts.line1, opts.line2)
+  M.copy(opts.line1, opts.line2)
 end, { range = true, desc = 'Copy context as JSON to clipboard' })
 
 return M
