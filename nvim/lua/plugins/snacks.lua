@@ -11,6 +11,18 @@ return {
         desc = "Grep (.ts/.tsx, no tests)",
       },
       { "<leader>sG", LazyVim.pick("live_grep"), desc = "Grep (Root Dir)" },
+      {
+        "<leader>e",
+        function()
+          if Snacks.picker.get({ source = "explorer" })[1] == nil then
+            Snacks.picker.explorer()
+          elseif Snacks.picker.get({ source = "explorer" })[1]:is_focused() == true then
+            Snacks.picker.explorer()
+          elseif Snacks.picker.get({ source = "explorer" })[1]:is_focused() == false then
+            Snacks.picker.get({ source = "explorer" })[1]:focus()
+          end
+        end,
+      },
     },
   },
 }
