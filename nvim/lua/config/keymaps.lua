@@ -15,3 +15,9 @@ vim.keymap.set("n", "<leader>dt", ':r! date "+\\%H:\\%M" <CR>', { noremap = true
 vim.keymap.set("n", "<leader>fl", LazyVim.pick("files", { cwd = "~/ledgers/" }), {
   desc = "Find ledger files",
 })
+
+-- Background agents: copy context, then launch a session with a prompt
+require("agents").setup()
+vim.keymap.set("v", "<leader>ak", ":AgentKick<CR>", { desc = "Kick off agent: selection" })
+vim.keymap.set("n", "<leader>ak", ":AgentKick<CR>", { desc = "Kick off agent: current line" })
+vim.keymap.set("n", "<leader>al", "<cmd>AgentSessions<CR>", { desc = "Agent sessions" })
